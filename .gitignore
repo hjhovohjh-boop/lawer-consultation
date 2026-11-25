@@ -1,0 +1,31 @@
+# 环境变量（可能含密钥，绝对不入库）
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+
+# Node / 前端构建产物
+node_modules/
+dist/
+.vite/
+
+# 法条库产物：法条虽为公开数据，但体积较大且可离线重建，默认不入库
+# 如需随仓库分发，可删除下面两行并自行确认授权与体积
+data/laws/*.jsonl
+!data/laws/.gitkeep
+
+# 本地 AI 协作工具的状态目录
+.workbuddy/
+
+# 系统垃圾
+.DS_Store
+Thumbs.db
