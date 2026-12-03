@@ -10,6 +10,8 @@ import type {
   ChatResponse,
   HealthResponse,
   Lawyer,
+  ReviewRequest,
+  ReviewResponse,
   SearchResponse,
 } from './types';
 
@@ -89,6 +91,15 @@ export function searchLaws(query: string, topK = 15): Promise<SearchResponse> {
 /** 一轮问答；`api_key` 仅出现在本次请求体内。 */
 export function postChat(body: ChatRequest): Promise<ChatResponse> {
   return request<ChatResponse>('/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+/** 审查一份买卖合同；文件内容只随本次请求发出，服务端不保存。 */
+export function reviewContract(body: ReviewRequest): Promise<ReviewResponse> {
+  return request<ReviewResponse>('/review', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),

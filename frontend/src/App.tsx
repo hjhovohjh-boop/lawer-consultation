@@ -2,8 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent as ReactKeyboardEvent } from 'react';
 
 import { getHealth, getLawyers, postChat } from './api/client';
-import type { ChatState, Lawyer, ModelConfig, UiMessage } from './api/types';
+import type {
+  ChatState,
+  Lawyer,
+  ModelConfig,
+  RequirementProgress,
+  UiMessage,
+} from './api/types';
 import ChatMessage from './components/ChatMessage';
+import ContractReview from './components/ContractReview';
 import DisclosureFooter from './components/DisclosureFooter';
 import LawyerCard from './components/LawyerCard';
 import ModelSettings from './components/ModelSettings';
@@ -15,10 +22,19 @@ const STATE_KEY_PREFIX = 'lca_state_';
 interface StoredConversation {
   state: ChatState;
   messages: UiMessage[];
+  progress?: RequirementProgress | null;
 }
 
 function createEmptyState(): ChatState {
-  return { case_type: null, round: 0, facts: {}, req_status: {}, history: [] };
+  return {
+    case_type: null,
+    round: 0,
+    facts: {},
+    req_status: {},
+    last_asked: null,
+    conflicts: [],
+    history: [],
+  };
 }
 
 function createDefaultModelConfig(): ModelConfig {
@@ -92,7 +108,11 @@ function readStoredConversation(lawyerId: string): StoredConversation | null {
             Boolean(item) && typeof item === 'object' && typeof (item as UiMessage).role === 'string',
         )
       : [];
-    return { state, messages };
+    const progress =
+      parsed.progress && typeof parsed.progress === 'object'
+        ? (parsed.progress as RequirementProgress)
+        : null;
+    return { state, messages, progress };
   } catch {
     return null;
   }
@@ -111,6 +131,7 @@ export default function App() {
   const [activeLawyerId, setActiveLawyerId] = useState<string>('');
   const [conversations, setConversations] = useState<Record<string, UiMessage[]>>({});
   const [states, setStates] = useState<Record<string, ChatState>>({});
+  const [progresses, setProgresses] = useState<Record<string, RequirementProgress | null>>({});
   const [modelConfig, setModelConfig] = useState<ModelConfig>(createDefaultModelConfig);
   const [showSettings, setShowSettings] = useState(false);
   const [input, setInput] = useState('');
@@ -119,6 +140,7 @@ export default function App() {
   const [notice, setNotice] = useState('');
   const [booting, setBooting] = useState(true);
   const [articleCount, setArticleCount] = useState<number | null>(null);
+  const [mode, setMode] = useState<'chat' | 'review'>('chat');
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
@@ -175,6 +197,11 @@ export default function App() {
         ? previous
         : { ...previous, [activeLawyerId]: stored ? stored.state : createEmptyState() },
     );
+    setProgresses((previous) =>
+      activeLawyerId in previous
+        ? previous
+        : { ...previous, [activeLawyerId]: stored?.progress ?? null },
+    );
   }, [activeLawyerId]);
 
   // 新消息或发送状态变化时滚到底部
@@ -211,6 +238,7 @@ export default function App() {
     }
     setConversations((previous) => ({ ...previous, [activeLawyerId]: [] }));
     setStates((previous) => ({ ...previous, [activeLawyerId]: createEmptyState() }));
+    setProgresses((previous) => ({ ...previous, [activeLawyerId]: null }));
     setError('');
     setNotice('已清除，无法恢复');
   }, [activeLawyerId]);
@@ -260,7 +288,12 @@ export default function App() {
       const nextMessages = [...previousMessages, userMessage, assistantMessage];
       setConversations((previous) => ({ ...previous, [activeLawyerId]: nextMessages }));
       setStates((previous) => ({ ...previous, [activeLawyerId]: response.state }));
-      writeStoredConversation(activeLawyerId, { state: response.state, messages: nextMessages });
+      setProgresses((previous) => ({ ...previous, [activeLawyerId]: response.progress }));
+      writeStoredConversation(activeLawyerId, {
+        state: response.state,
+        messages: nextMessages,
+        progress: response.progress,
+      });
     } catch (sendError) {
       setError(toUserMessage(sendError, REQUEST_ERROR_MESSAGE));
     } finally {
@@ -329,11 +362,33 @@ export default function App() {
                 {activeLawyer ? activeLawyer.tagline : '请先在左栏选择一位律师'}
               </p>
             </div>
-            <button type="button" className="ghost-button small" onClick={handleClear}>
-              清除对话
-            </button>
+            <div className="chat-head-actions">
+              <div className="mode-tabs">
+                <button
+                  type="button"
+                  className={mode === 'chat' ? 'mode-tab active' : 'mode-tab'}
+                  onClick={() => setMode('chat')}
+                >
+                  咨询
+                </button>
+                <button
+                  type="button"
+                  className={mode === 'review' ? 'mode-tab active' : 'mode-tab'}
+                  onClick={() => setMode('review')}
+                >
+                  合同审查
+                </button>
+              </div>
+              <button type="button" className="ghost-button small" onClick={handleClear}>
+                清除对话
+              </button>
+            </div>
           </div>
 
+          {mode === 'review' ? (
+            <ContractReview lawyerId={activeLawyerId || null} model={modelConfig} />
+          ) : (
+            <>
           <div className="messages">
             {booting ? <p className="muted small">正在连接后端…</p> : null}
             {!booting && articleCount === 0 ? (
@@ -378,9 +433,14 @@ export default function App() {
               {sending ? '思考中…' : '发送'}
             </button>
           </form>
+            </>
+          )}
         </main>
 
-        <RequirementPanel state={activeState} />
+        <RequirementPanel
+          state={activeState}
+          progress={progresses[activeLawyerId] ?? null}
+        />
       </div>
 
       <DisclosureFooter />

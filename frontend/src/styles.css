@@ -497,6 +497,85 @@ button {
   text-align: center;
 }
 
+.progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.progress-track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--border);
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+
+.req-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.req-item {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-muted);
+}
+
+.req-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.req-name {
+  font-weight: 600;
+}
+
+.req-status {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.req-known .req-status {
+  color: var(--ok-text);
+}
+
+.req-known {
+  border-color: #b7e4c7;
+}
+
+.req-conflicting {
+  border-color: #f0c2a8;
+  background: #fff7f2;
+}
+
+.req-conflicting .req-status {
+  color: #b3541e;
+}
+
+.req-value {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  word-break: break-all;
+}
+
 .meta-list {
   display: flex;
   flex-direction: column;
@@ -690,4 +769,156 @@ code {
   .message {
     max-width: 96%;
   }
+}
+
+/* ---------- 合同审查 ---------- */
+
+.chat-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mode-tabs {
+  display: inline-flex;
+  border: 1px solid var(--line, #d8d8d8);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.mode-tab {
+  border: 0;
+  background: transparent;
+  padding: 6px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  color: inherit;
+}
+
+.mode-tab.active {
+  background: var(--accent, #1f2937);
+  color: #fff;
+}
+
+.review-panel {
+  padding: 18px 22px 32px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.review-intro h3 {
+  margin: 0 0 6px;
+}
+
+.review-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.file-input {
+  max-width: 320px;
+  font-size: 13px;
+}
+
+.review-result {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.review-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.review-overview {
+  margin: 0;
+  padding: 10px 12px;
+  background: #f6f7f9;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.review-result h4 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.review-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.review-item {
+  border: 1px solid var(--line, #e3e3e3);
+  border-left-width: 4px;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.review-item.risk-high {
+  border-left-color: #d94f4f;
+}
+
+.review-item.risk-medium {
+  border-left-color: #d99a2b;
+}
+
+.review-item.risk-low {
+  border-left-color: #4f8ad9;
+}
+
+.review-item-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.review-clause {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.risk-badge {
+  font-size: 12px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  color: #fff;
+}
+
+.risk-badge.risk-high {
+  background: #d94f4f;
+}
+
+.risk-badge.risk-medium {
+  background: #d99a2b;
+}
+
+.risk-badge.risk-low {
+  background: #4f8ad9;
+}
+
+.review-issue {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.review-suggestion {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: #444;
+}
+
+.review-basis {
+  margin: 0;
 }
