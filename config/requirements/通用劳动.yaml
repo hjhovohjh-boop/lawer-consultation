@@ -1,0 +1,71 @@
+# 通用劳动 · 兜底要件清单
+# 覆盖欠薪、辞退、加班费、工伤等常见劳动争议的通用框架；工资金额与年限算清后才能报数。
+case_type: 通用劳动
+display_name: 劳动争议（通用）
+lawyer_id: kim
+disclaimer: 本清单为工程示例，非法律意见；条文以现行有效文本为准
+
+requirements:
+  - id: relation
+    name: 劳动关系
+    legal_basis:
+      - 劳动合同法第7条
+      - 劳动合同法第10条
+    facts_to_collect: [入职时间, 是否签书面合同, 工资标准, 工作地点]
+    questions:
+      - 什么时候入职的？签了书面劳动合同吗？
+      - 月工资多少、怎么发的？是公司账户转账，还是老板私人转账？
+    complete_when: 用户说明入职时间与工资发放方式
+    conflict_rules: 入职时间说法不一致时，以社保记录、工资流水为准
+    missing_impact: 无法证明劳动关系，后面的补偿、赔偿主张都难以成立
+
+  - id: dispute
+    name: 争议事实
+    legal_basis:
+      - 劳动法第50条
+      - 劳动合同法第30条
+    facts_to_collect: [争议类型, 发生时间, 有无书面通知]
+    questions:
+      - 这次争议具体是什么？拖欠工资、被辞退，还是加班费、工伤？
+      - 大概从什么时候开始的？公司发过书面通知吗？
+    complete_when: 用户说明争议类型与大致时间
+    conflict_rules: 争议类型前后说法不一致时标记“矛盾”，先确认是哪一类
+    missing_impact: 争议类型决定适用的法条和可以主张的项目，类型不清无法计算
+
+  - id: claim
+    name: 诉求与计算
+    legal_basis:
+      - 劳动合同法第46条
+      - 劳动合同法第47条
+      - 劳动合同法第87条
+    facts_to_collect: [工作年限, 月工资, 诉求金额与计算方式]
+    questions:
+      - 从入职到最后一天，一共干了几年几个月？
+      - 你想主张多少钱？按什么算的（几个月底薪、还是二倍赔偿）？
+    complete_when: 用户说明工作年限与月工资，或明确诉求金额
+    conflict_rules: 离职时间说法不一致时，以解除通知或社保停缴记录为准
+    missing_impact: 经济补偿按工作年限每满一年一个月工资计算，违法解除为二倍，年限不清算不出金额
+
+  - id: evidence
+    name: 证据材料
+    legal_basis:
+      - 劳动合同法第50条
+    facts_to_collect: [劳动合同, 工资流水, 考勤记录, 解除通知, 社保记录]
+    questions:
+      - 手上现在有哪些材料？合同、工资流水、考勤、辞退通知、社保记录，有哪几样？
+      - 平时上班打卡吗？是钉钉、企业微信，还是纸质考勤？
+    complete_when: 用户说明手上有哪些材料
+    conflict_rules: 无
+    missing_impact: 证据不全会直接影响仲裁结果，尤其是考勤与解除通知
+
+  - id: procedure
+    name: 程序与时效
+    legal_basis:
+      - 劳动法第79条
+    facts_to_collect: [是否申请仲裁, 离职时间, 距今天数]
+    questions:
+      - 有没有去申请劳动仲裁？在哪里、什么时候申请的？
+      - 现在还在职吗？离职的话是哪一天？
+    complete_when: 用户说明离职日期与是否已经申请仲裁
+    conflict_rules: 离职日期不一致时以解除通知或社保停缴月份为准
+    missing_impact: 劳动争议一般要先仲裁后诉讼，仲裁时效通常为一年，拖久了可能不被受理

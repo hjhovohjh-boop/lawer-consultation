@@ -1,0 +1,84 @@
+# 通用刑事 · 兜底要件清单
+# 没有更具体的罪名清单时使用；按犯罪构成四要件 + 量刑情节展开，不替代具体罪名的专项清单。
+case_type: 通用刑事
+display_name: 刑事案件（通用）
+lawyer_id: saul
+disclaimer: 本清单为工程示例，非法律意见；条文以现行有效文本为准
+
+requirements:
+  - id: role
+    name: 你的位置
+    legal_basis:
+      - 刑法第13条
+    facts_to_collect: [当事人身份（被害人/被指控人/代为咨询）, 是否已报案或被传唤]
+    questions:
+      - 先确认一下：这件事里你是当事人，还是替别人问？如果是当事人，你是被侵害的一方，还是被指控的一方？
+      - 现在有没有警察联系过你，或者你去报过案？
+    complete_when: 用户说明自己与这件事是什么关系
+    conflict_rules: 前后身份说法不一致时标记“矛盾”
+    missing_impact: 身份不同，后面要问的要件和给出的建议完全相反，问错方向会把人带偏
+
+  - id: act
+    name: 行为事实
+    legal_basis:
+      - 刑法第13条
+    facts_to_collect: [涉嫌行为, 时间地点, 手段方式, 是否造成后果]
+    questions:
+      - 先把事情说清楚：具体发生了什么、什么时候、在哪儿？是谁做的？
+      - 这事有没有造成实际后果？伤到什么人、损失了多少？
+    complete_when: 用户说明行为内容与基本经过
+    conflict_rules: 前后描述的经过明显不一致时标记“矛盾”，以时间地点更具体的说法为准
+    missing_impact: 行为事实不清，无法判断可能涉及的罪名与量刑档次
+
+  - id: subjective
+    name: 主观状态
+    legal_basis:
+      - 刑法第14条
+      - 刑法第15条
+      - 刑法第16条
+    facts_to_collect: [故意还是过失, 是否预见后果, 是否尽到注意义务]
+    questions:
+      - 这事是明知故犯，还是疏忽、压根没想到会出事？
+      - 有没有人提醒过，或者现场有明显的警示？
+    complete_when: 用户说明当时的主观想法与注意情况，或明确表示不清楚
+    conflict_rules: 先说过失、后说故意（或相反）时标记“矛盾”
+    missing_impact: 主观状态决定罪与非罪、此罪与彼罪，是最关键的辩点
+
+  - id: causation
+    name: 结果与因果关系
+    legal_basis:
+      - 刑法第13条
+    facts_to_collect: [结果内容, 结果出现时间, 有无其他介入因素]
+    questions:
+      - 结果是什么时候出现的？跟那件事隔了多久？
+      - 中间有没有别的原因，比如对方自身疾病、第三人行为或者意外？
+    complete_when: 用户说明结果与行为之间的时间与经过
+    conflict_rules: 时间线前后矛盾时标记“矛盾”，以有证据支持的时间为准
+    missing_impact: 因果关系不成立则不构成犯罪，或只承担民事赔偿责任
+
+  - id: capacity
+    name: 主体与责任能力
+    legal_basis:
+      - 刑法第17条
+      - 刑法第18条
+    facts_to_collect: [年龄, 精神状态, 是否醉酒或吸毒]
+    questions:
+      - 那个人多大年纪？满十六周岁了吗？
+      - 有没有精神方面的疾病或诊断？当时喝酒、吃药了吗？
+    complete_when: 用户说明年龄，以及有无影响责任能力的情形
+    conflict_rules: 年龄说法不一致时以身份证件为准
+    missing_impact: 未达刑事责任年龄或完全没有责任能力，不承担刑事责任
+
+  - id: circumstances
+    name: 量刑情节
+    legal_basis:
+      - 刑法第61条
+      - 刑法第67条
+      - 刑法第68条
+    facts_to_collect: [是否自首, 是否赔偿谅解, 有无前科, 有无立功]
+    questions:
+      - 事后有没有主动投案、如实交代？有没有被网上追逃？
+      - 赔偿过吗？对方或家属是否出具谅解？以前有没有被判过刑？
+    complete_when: 用户说明自首、赔偿、前科等情节
+    conflict_rules: 是否自首的说法与在案记录不一致时标记“矛盾”
+    missing_impact: 自首、赔偿谅解、立功都可以从轻或减轻，直接影响最终刑期

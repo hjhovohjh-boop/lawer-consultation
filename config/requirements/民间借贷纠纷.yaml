@@ -1,0 +1,86 @@
+# 民间借贷纠纷 · 要件清单
+# 用法：后端按要件逐项核对事实，缺什么问什么；合同审查模式复用同一份清单。
+# legal_basis 必须通过 python backend/scripts/check_basis.py 校验。
+case_type: 民间借贷纠纷
+display_name: 民间借贷纠纷
+lawyer_id: chuck
+disclaimer: 本清单为工程示例，非法律意见；条文以现行有效文本为准
+
+requirements:
+  - id: lending_intent
+    name: 借贷合意
+    legal_basis:
+      - 民法典第667条
+    facts_to_collect: [是否明确约定借款, 借款用途, 双方关系, 有无借条或聊天记录]
+    questions:
+      - 当时你们是怎么说的？有借条、欠条，还是只有微信聊天记录？对方有没有明确说过是“借”？
+      - 这笔钱是他向你借的，还是投资、合伙、货款或者你送他的？
+    complete_when: 用户明确说明存在借款约定，或提供了借条、欠条、聊天记录等凭证
+    conflict_rules: 先说借款、后改称投资或合伙时标记“矛盾”；有书面凭证的以书面为准
+    missing_impact: 无借贷合意可能不成立民间借贷关系，可能被认定为投资、赠与或其他法律关系
+
+  - id: delivery
+    name: 款项实际交付
+    legal_basis:
+      - 民法典第679条
+    facts_to_collect: [交付方式, 交付金额, 交付时间, 收款人是否为借款人本人]
+    questions:
+      - 这笔钱当时是怎么给的？银行转账、微信支付宝，还是现金？
+      - 转账是转给他本人，还是转到他指定的别人账户？
+    complete_when: 用户说明交付方式、金额与时间，或能提供转账凭证
+    conflict_rules: 金额以转账凭证为准；现金交付且无凭证时标注举证风险
+    missing_impact: 无法证明款项实际交付时，借款事实可能不被认定，存在举证不能的败诉风险
+
+  - id: amount_interest
+    name: 本金与利息约定
+    legal_basis:
+      - 民法典第670条
+      - 民法典第674条
+      - 民法典第680条
+      - 民间借贷规定第25条
+    facts_to_collect: [本金数额, 是否约定利息, 利率及计算方式, 是否预扣利息, 已付利息]
+    questions:
+      - 当时约定利息了吗？按月还是按年、几个点？
+      - 有没有先把利息扣掉、实际到手的钱比借条上少的情况？
+    complete_when: 明确本金数额，并说明有无利息约定及利率
+    conflict_rules: 口头利率与借条记载不一致时以书面为准，并标记“矛盾”
+    missing_impact: 未约定利息视为不支付利息；约定利率超过合同成立时一年期 LPR 四倍的部分不受保护
+
+  - id: due_date
+    name: 还款期限与逾期
+    legal_basis:
+      - 民法典第675条
+      - 民法典第676条
+    facts_to_collect: [是否约定还款日, 约定日期, 是否催告, 催告时间与方式]
+    questions:
+      - 你们约定了什么时候还吗？借条上写没写还款日期？
+      - 如果没有约定，你最后一次跟他要钱是什么时候，有记录吗？
+    complete_when: 明确有无还款期限；无期限时提供催告时间
+    conflict_rules: 借条载明期限与用户陈述不一致时，以借条为准
+    missing_impact: 未约定期限可随时要求返还，但应给合理准备时间；期限影响逾期利息起算
+
+  - id: repayment
+    name: 已还款情况
+    legal_basis:
+      - 民法典第557条
+    facts_to_collect: [是否已还款, 已还金额, 还款时间, 还款凭证, 抵充顺序]
+    questions:
+      - 这期间他还过钱吗？还了多少、什么时候还的、有没有转账记录？
+      - 还的钱当时说是先还利息还是先还本金？
+    complete_when: 用户说明是否已还款及大致金额
+    conflict_rules: 双方对已还金额说法不一致时以转账记录为准
+    missing_impact: 已还金额直接影响剩余本金与利息计算，遗漏会导致主张金额偏高
+
+  - id: limitation
+    name: 诉讼时效
+    legal_basis:
+      - 民法典第188条
+      - 民法典第192条
+      - 民法典第195条
+    facts_to_collect: [还款期限届满日, 催告或主张权利的记录, 最后一次主张权利的时间]
+    questions:
+      - 到期之后你中间催过吗？微信、短信、通话录音，最后一次是什么时候？
+      - 对方有没有回过消息、还过一点钱，或者写过还款承诺？
+    complete_when: 确定时效起算点（到期日或催告日）与最后一次主张权利的时间
+    conflict_rules: 用户陈述的时间与聊天记录冲突时，以记录时间为准
+    missing_impact: 超过三年且无中断证据时，对方可提出诉讼时效抗辩，胜诉权受影响

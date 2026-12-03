@@ -1,0 +1,56 @@
+# 通用民事 · 兜底要件清单
+# 侵权、不当得利、一般民事纠纷的通用框架；借贷、买卖等有专项清单的案由不走这里。
+case_type: 通用民事
+display_name: 民事纠纷（通用）
+lawyer_id: chuck
+disclaimer: 本清单为工程示例，非法律意见；条文以现行有效文本为准
+
+requirements:
+  - id: basis
+    name: 请求基础与事实经过
+    legal_basis:
+      - 民法典第118条
+    facts_to_collect: [法律关系类型, 事情经过, 双方关系, 发生时间地点]
+    questions:
+      - 你和对方是什么关系？签了合同、他弄坏了你的东西，还是别的情况？
+      - 事情大概是什么时候、在哪儿发生的？经过是怎样的？
+    complete_when: 用户说明双方关系与大致的经过
+    conflict_rules: 前后经过描述明显不一致时标记“矛盾”，以有证据支持的版本为准
+    missing_impact: 请求基础不同，举证责任和赔偿范围完全不同
+
+  - id: fault
+    name: 过错与因果关系
+    legal_basis:
+      - 民法典第1165条
+    facts_to_collect: [对方做了什么, 是否违反注意义务, 损害与行为的关联]
+    questions:
+      - 对方具体做了什么？有没有提醒过他、制止过他？
+      - 你的损失是他这个行为直接造成的吗？中间有没有别的原因？
+    complete_when: 用户说明对方行为与损害之间的关联
+    conflict_rules: 责任归属前后矛盾时标记“矛盾”
+    missing_impact: 过错与因果关系不成立，就没有赔偿责任的依据
+
+  - id: loss
+    name: 损失与责任方式
+    legal_basis:
+      - 民法典第179条
+      - 民法典第584条
+    facts_to_collect: [损失金额, 凭证, 希望对方承担的责任方式]
+    questions:
+      - 你的损失是多少？修车单、医疗费票据、转账记录还在吗？
+      - 你希望对方怎么做——赔钱、恢复原状，还是返还东西？
+    complete_when: 用户说明损失金额与诉求
+    conflict_rules: 金额说法不一致时，以票据和转账记录为准
+    missing_impact: 损失无法证明的，法院只能驳回或酌定，赔付金额会明显缩水
+
+  - id: limitation
+    name: 诉讼时效
+    legal_basis:
+      - 民法典第188条
+    facts_to_collect: [知道受损时间, 是否催告, 有无中断证据]
+    questions:
+      - 你是什么时候发现被侵害的？到现在多久了？
+      - 中间有没有找过对方、报过警或者发过消息？有记录吗？
+    complete_when: 用户说明知道受损的时间与后续主张情况
+    conflict_rules: 时间说法与聊天记录冲突时，以记录时间为准
+    missing_impact: 超过三年且无中断证据，对方可以提出诉讼时效抗辩

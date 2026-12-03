@@ -1,0 +1,70 @@
+# 通用商事 · 兜底要件清单
+# 买卖合同、供货合同、服务合同等商事纠纷的通用框架；具体类型的专项清单优先。
+case_type: 通用商事
+display_name: 商事合同纠纷（通用）
+lawyer_id: chuck
+disclaimer: 本清单为工程示例，非法律意见；条文以现行有效文本为准
+
+requirements:
+  - id: formation
+    name: 合同成立与效力
+    legal_basis:
+      - 民法典第469条
+      - 民法典第490条
+    facts_to_collect: [合同形式, 是否签字盖章, 主要条款, 是否已实际履行]
+    questions:
+      - 你们签合同了吗？是书面合同、微信上说的，还是口头约定的？
+      - 合同上有没有双方签字或盖章？主要写了什么内容——货、价、时间？
+    complete_when: 用户说明合同形式与主要约定
+    conflict_rules: 口头说法与书面合同不一致时，以书面合同为准并标记“矛盾”
+    missing_impact: 合同是否成立、条款能否证明，决定后面所有主张的基础
+
+  - id: performance
+    name: 履行情况
+    legal_basis:
+      - 民法典第509条
+    facts_to_collect: [谁先履行, 交付进度, 付款进度, 是否验收]
+    questions:
+      - 货交了没有、钱付了多少？各自做到哪一步了？
+      - 对方收货或者验收了吗？有没有签收单、验收单？
+    complete_when: 用户说明交付与付款的进度
+    conflict_rules: 交付与付款的时间说法不一致时，以签收单、转账记录为准
+    missing_impact: 谁先违约决定责任归属，履行顺序不清容易各打五十大板
+
+  - id: breach
+    name: 违约事实
+    legal_basis:
+      - 民法典第577条
+      - 民法典第582条
+    facts_to_collect: [违约类型, 发生时间, 是否催告]
+    questions:
+      - 对方具体哪里没做到？晚交货、货不对，还是一直没付钱？
+      - 你催过吗？微信、邮件、电话记录，最后一次是什么时候？
+    complete_when: 用户说明对方的违约行为与时间
+    conflict_rules: 双方对违约事实说法不一致时，以书面记录为准
+    missing_impact: 违约形态决定能主张继续履行、补救还是赔偿损失
+
+  - id: loss
+    name: 损失与违约金
+    legal_basis:
+      - 民法典第584条
+      - 民法典第585条
+    facts_to_collect: [实际损失, 约定违约金, 计算方式]
+    questions:
+      - 因为这事你实际损失了多少？有什么凭证？
+      - 合同里约定了违约金吗？按什么比例或金额算的？
+    complete_when: 用户说明损失金额或违约金约定
+    conflict_rules: 违约金约定与合同文本不一致时，以合同原文为准
+    missing_impact: 违约金过分高于实际损失的，法院可以调减；损失不清无法主张
+
+  - id: resolution
+    name: 争议解决与时效
+    legal_basis:
+      - 民法典第188条
+    facts_to_collect: [管辖或仲裁条款, 催告记录, 发现违约的时间]
+    questions:
+      - 合同里写没写出了问题去哪儿解决——法院还是仲裁？哪个地方的？
+      - 你什么时候发现对方违约的？中间有没有催过、有记录吗？
+    complete_when: 用户说明争议解决约定与知道违约的时间
+    conflict_rules: 口头约定与合同条款不一致时，以合同条款为准
+    missing_impact: 管辖约定和三年诉讼时效直接影响能不能立案、能不能胜诉
