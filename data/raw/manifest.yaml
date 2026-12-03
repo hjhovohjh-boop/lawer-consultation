@@ -1,0 +1,75 @@
+# 原始法条文件的元信息。build_laws.py 读取本文件决定「法律全称 / 简称 / 生效日期」。
+# 下载来源：国家法律法规数据库 https://flk.npc.gov.cn （官方文本，免费公开）
+# 文件名必须与 sources[].file 完全一致（含全角括号）。
+sources:
+  - file: 中华人民共和国民法典_20200528.docx
+    law: 中华人民共和国民法典
+    abbr: 民法典
+    effective_from: '2021-01-01'
+    source_url: https://flk.npc.gov.cn/
+
+  - file: 中华人民共和国刑法_20201226.docx
+    law: 中华人民共和国刑法
+    abbr: 刑法
+    effective_from: '2021-03-01'   # 现行文本为刑法修正案（十一）修正后版本
+    source_url: https://flk.npc.gov.cn/
+
+  - file: 中华人民共和国劳动合同法_20121228.docx
+    law: 中华人民共和国劳动合同法
+    abbr: 劳动合同法
+    effective_from: '2013-07-01'   # 2012 年修正，2013-07-01 施行
+    source_url: https://flk.npc.gov.cn/
+
+  - file: 中华人民共和国劳动法_20181229.docx
+    law: 中华人民共和国劳动法
+    abbr: 劳动法
+    effective_from: '2018-12-29'   # 2018 年修正，自公布之日施行
+    source_url: https://flk.npc.gov.cn/
+
+  - file: 中华人民共和国劳动争议调解仲裁法_20071229.docx
+    law: 中华人民共和国劳动争议调解仲裁法
+    abbr: 劳动争议调解仲裁法
+    effective_from: '2008-05-01'
+    source_url: https://flk.npc.gov.cn/
+
+  - file: 工伤保险条例_20101220.docx
+    law: 工伤保险条例
+    abbr: 工伤保险条例
+    effective_from: '2011-01-01'   # 2010 年修订
+    source_url: https://flk.npc.gov.cn/
+
+  - file: 最高人民法院关于审理民间借贷案件适用法律若干问题的规定_20201229.docx
+    law: 最高人民法院关于审理民间借贷案件适用法律若干问题的规定
+    abbr: 民间借贷规定
+    effective_from: '2021-01-01'   # 2020 年第二次修正
+    source_url: https://flk.npc.gov.cn/
+
+  - file: 最高人民法院关于审理买卖合同纠纷案件适用法律问题的解释_20201229.docx
+    law: 最高人民法院关于审理买卖合同纠纷案件适用法律问题的解释
+    abbr: 买卖合同解释
+    effective_from: '2021-01-01'   # 2020 年修正
+    source_url: https://flk.npc.gov.cn/
+
+  - file: 最高人民法院关于审理劳动争议案件适用法律问题的解释（一）_20201229.docx
+    law: 最高人民法院关于审理劳动争议案件适用法律问题的解释（一）
+    abbr: 劳动争议解释一
+    effective_from: '2021-01-01'
+    source_url: https://flk.npc.gov.cn/
+
+  - file: 最高人民法院关于审理劳动争议案件适用法律问题的解释（二）_20250731.docx
+    law: 最高人民法院关于审理劳动争议案件适用法律问题的解释（二）
+    abbr: 劳动争议解释二
+    effective_from: '2025-09-01'
+    source_url: https://flk.npc.gov.cn/
+
+  - file: 最高人民法院、最高人民检察院关于办理盗窃刑事案件适用法律若干问题的解释_20130402.docx
+    law: 最高人民法院、最高人民检察院关于办理盗窃刑事案件适用法律若干问题的解释
+    abbr: 盗窃解释
+    effective_from: '2013-04-04'
+    source_url: https://flk.npc.gov.cn/
+
+  - file: 最高人民法院、最高人民检察院关于办理诈骗刑事案件具体应用法律若干问题的解释_20110301.docx
+    law: 最高人民法院、最高人民检察院关于办理诈骗刑事案件具体应用法律若干问题的解释
+    abbr: 诈骗解释
+    effective_from: '2011-04-08'
+    source_url: https://flk.npc.gov.cn/
