@@ -24,6 +24,7 @@ from rank_bm25 import BM25Plus
 
 from app import USER_DICT_FILE, law_dir
 from app.models import RetrievedArticle
+from app.services import query_expansion
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +33,12 @@ LEXICAL_WEIGHT = 0.7
 CHARACTER_WEIGHT = 0.3
 # 查询串中出现某部法律名/简称时，该法条文的加权系数
 LAW_NAME_BOOST = 1.2
+# 口语扩展词相对原词的权重（原词是用户真实表达，必须占主导）
+EXPANSION_WEIGHT = 0.6
+# 命中案由后，该案由对应法律的加权系数
+DOMAIN_BOOST = 1.5
+# 命中案由后，该案由「骨干条文」的额外加权系数
+ANCHOR_BOOST = 2.0
 
 # 中文停用词（主要拦截高频虚词，避免「的/了/是」主导打分）
 _STOPWORDS: frozenset[str] = frozenset(
@@ -200,6 +207,35 @@ def _overlap_mask(index: BM25Plus | None, tokens: list[str], size: int) -> np.nd
     )
 
 
+def _expansion_tokens(text: str, base_tokens: list[str]) -> list[str]:
+    """把口语词扩展出的法律术语切成与索引一致的分词，去掉原查询已有的词。"""
+    seen = set(base_tokens)
+    extra: list[str] = []
+    for term in query_expansion.expand_terms(text):
+        for token in tokenize(term):
+            if token not in seen:
+                seen.add(token)
+                extra.append(token)
+    return extra
+
+
+def _domain_anchors(domain: str | None) -> set[str]:
+    """取该案由的骨干条文 id；没有规则时返回空集。"""
+    if not domain:
+        return set()
+    rule = query_expansion.get_case(domain)
+    return set(rule.anchors) if rule is not None else set()
+
+
+def _domain_laws(domain: str | None, law_key_map: dict[str, str]) -> set[str]:
+    """把案由 id 解析为该案由涉及的法律全称集合。"""
+    if not domain:
+        return set()
+    rule = query_expansion.get_case(domain)
+    keys = rule.laws if rule is not None else (domain,)
+    return {law_key_map[key] for key in keys if key in law_key_map}
+
+
 def _normalize(scores: np.ndarray, mask: np.ndarray) -> np.ndarray:
     """在命中集合内做 min-max 归一化到 [0, 1]，未命中一律为 0。"""
     if scores.size == 0 or not bool(mask.any()):
@@ -335,8 +371,13 @@ class LawIndexService:
     ) -> list[RetrievedArticle]:
         """BM25 检索，返回按相关度降序的前 top_k 条。
 
-        `domain` 参数目前只做最保守处理：不额外加分，也不做案由→法律映射，
-        等阶段二有了要件清单再由业务层决定过滤策略。
+        三路信号融合：
+        1. 原词词面得分（权重最高）；
+        2. 口语词扩展出的法律术语得分（`data/synonyms.yaml`）；
+        3. 字符级召回兜底。
+
+        `domain` 传案由 id（如「民间借贷纠纷」）时，该案由对应法律的条文 ×1.5，
+        不做硬过滤——避免因法律范围配漏而把正确条文挡在外面。
         """
         self.ensure_loaded()
         text = (query or "").strip()
@@ -351,30 +392,45 @@ class LawIndexService:
 
         if not articles:
             return []
-        if domain:
-            logger.debug("检索收到 domain=%s，阶段一不参与打分", domain)
 
         words = tokenize(text)
+        extra_words = _expansion_tokens(text, words)
         chars = char_tokens(text)
         size = len(articles)
 
-        # 两路召回：词面（jieba）+ 字符（短查询兜底），各自在命中集合内归一化后加权
+        # 三路召回：原词词面 + 口语扩展词 + 字符兜底，各自在命中集合内归一化
         lexical_mask = _overlap_mask(lexical, words, size)
+        expansion_mask = _overlap_mask(lexical, extra_words, size)
         character_mask = _overlap_mask(character, chars, size)
-        mask = lexical_mask | character_mask
+        mask = lexical_mask | expansion_mask | character_mask
         if not bool(mask.any()):
             return []
 
         lexical_scores = _normalize(_scores(lexical, words, size), lexical_mask)
+        if extra_words:
+            expansion_scores = _normalize(
+                _scores(lexical, extra_words, size), expansion_mask
+            )
+            # 原词与扩展词合并后重新压回 [0, 1]，避免扩展词把总体分数推高
+            lexical_scores = (lexical_scores + EXPANSION_WEIGHT * expansion_scores) / (
+                1 + EXPANSION_WEIGHT
+            )
         character_scores = _normalize(_scores(character, chars, size), character_mask)
         combined = LEXICAL_WEIGHT * lexical_scores + CHARACTER_WEIGHT * character_scores
 
         # 法律名加权：查询里出现某部法律名/简称时，该法条文 ×1.2
-        boosted_laws = {law_key_map[key] for key in law_key_map if key and key in text}
-        if boosted_laws:
+        named_laws = {law_key_map[key] for key in law_key_map if key and key in text}
+        # 案由加权：该案由涉及的法律 ×1.5，其中的骨干条文再 ×2
+        domain_laws = _domain_laws(domain, law_key_map)
+        anchors = _domain_anchors(domain)
+        if named_laws or domain_laws:
             for index, article in enumerate(articles):
-                if article.law in boosted_laws:
+                if article.law in named_laws:
                     combined[index] *= LAW_NAME_BOOST
+                if article.law in domain_laws:
+                    combined[index] *= DOMAIN_BOOST
+                if article.id in anchors:
+                    combined[index] *= ANCHOR_BOOST
 
         # 未命中任何查询词的条文直接排除
         combined[~mask] = 0.0

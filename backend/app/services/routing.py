@@ -1,6 +1,7 @@
-"""律师配置读取与（阶段一留空的）领域路由。
+"""律师配置读取与领域路由。
 
-阶段一不做领域分类：`build_route_hint()` 恒返回 None，等待阶段三接入分类能力。
+`detect_domain()` 用关键词词表初判案由，供检索按案由加权（不调用模型）；
+「选错律师」提示用的 `build_route_hint()` 仍留空，等阶段三接入。
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ import yaml
 
 from app import LAWYERS_FILE
 from app.models import Lawyer
+from app.services import query_expansion
 
 logger = logging.getLogger(__name__)
 
@@ -78,10 +80,26 @@ def get_lawyer(lawyer_id: str) -> Lawyer | None:
     return None
 
 
-def build_route_hint(lawyer: Lawyer, message: str) -> None:
-    """阶段一：不做领域分类，恒返回 None。
+def detect_domain(lawyer: Lawyer, message: str) -> str | None:
+    """按关键词初判案由，返回案由 id（不确定时返回 None）。
 
-    参数保留是为了阶段三直接在此接入 LLM 分类结果（第 2.4 条）。
+    这是纯规则判断，不调用模型：宁可判不出，也不要为了判案由多花一次 token。
+    检索会用该 id 给对应法律加权，判错的最坏结果是加权落空，不会丢召回。
     """
-    logger.debug("阶段一未实现领域分类，律师=%s，消息长度=%d", lawyer.id, len(message or ""))
+    case = query_expansion.detect_case(message)
+    if case is None:
+        logger.debug("案由未识别，律师=%s，消息长度=%d", lawyer.id, len(message or ""))
+        return None
+    logger.debug("案由初判：%s，律师=%s", case.id, lawyer.id)
+    return case.id
+
+
+def detect_department(message: str) -> str | None:
+    """案由判不出时，按关键词判断法律部门（刑事 / 劳动 / 商事 / 民事）。"""
+    return query_expansion.detect_department(message)
+
+
+def build_route_hint(lawyer: Lawyer, message: str) -> None:
+    """「选错律师」提示，阶段一恒返回 None；阶段三接入后返回 RouteHint。"""
+    logger.debug("阶段一未实现选错律师提示，律师=%s，消息长度=%d", lawyer.id, len(message or ""))
     return None

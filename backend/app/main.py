@@ -31,6 +31,7 @@ from app.models import HealthResponse
 from app.routers import chat as chat_router
 from app.routers import laws as laws_router
 from app.routers import lawyers as lawyers_router
+from app.routers import review as review_router
 from app.services import retrieval
 
 logger = logging.getLogger(__name__)
@@ -90,6 +91,7 @@ app.add_middleware(
 app.include_router(chat_router.router)
 app.include_router(laws_router.router)
 app.include_router(lawyers_router.router)
+app.include_router(review_router.router)
 
 # 阶段一不实现领域分类，`POST /api/classify` 故意不注册（详见 docs/问题清单.md 第 4 条）。
 
