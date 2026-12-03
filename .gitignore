@@ -29,3 +29,8 @@ data/laws/*.jsonl
 # 系统垃圾
 .DS_Store
 Thumbs.db
+
+# 个人文件与不合规素材（名片为 AI 生成的真人肖像 + 官方 logo，按项目硬约束不入库）
+calling card/
+河北东方学院*.docx
+打开方式.txt
