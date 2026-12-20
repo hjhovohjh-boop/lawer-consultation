@@ -142,7 +142,7 @@ export default function App() {
   const [articleCount, setArticleCount] = useState<number | null>(null);
   const [mode, setMode] = useState<'chat' | 'review'>('chat');
 
-  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const messagesRef = useRef<HTMLDivElement | null>(null);
 
   const activeLawyer = useMemo(
     () => lawyers.find((item) => item.id === activeLawyerId) ?? null,
@@ -204,10 +204,13 @@ export default function App() {
     );
   }, [activeLawyerId]);
 
-  // 新消息或发送状态变化时滚到底部
+  // 新消息或发送状态变化时只滚对话区，避免整页跟着跳
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ block: 'end' });
-  }, [messages.length, sending, activeLawyerId]);
+    const container = messagesRef.current;
+    if (container) {
+      container.scrollTop = container.scrollHeight;
+    }
+  }, [messages.length, sending, activeLawyerId, mode]);
 
   const handleModelConfigChange = useCallback((next: ModelConfig) => {
     setModelConfig(next);
@@ -313,134 +316,168 @@ export default function App() {
     }
   };
 
+  const corpusOff = articleCount === 0;
+
   return (
     <div className="app">
       <header className="topbar">
         <div className="brand">
-          <span className="brand-mark">法</span>
-          <div className="brand-text">
-            <h1>要件法律咨询</h1>
-            <p className="brand-sub">多律师人设 · 法条可溯源 · 服务端无状态</p>
-          </div>
-        </div>
-        <div className="topbar-actions">
-          <span className="pill">
-            {articleCount === null ? '法条库：未连接' : `法条库：${articleCount} 条`}
+          <span className="brand-seal" aria-hidden="true">
+            法
           </span>
-          <button type="button" className="ghost-button" onClick={() => setShowSettings(true)}>
+          <span className="brand-name">要件法律咨询</span>
+        </div>
+        <div className="topbar-right">
+          <span className={corpusOff || articleCount === null ? 'corpus is-off' : 'corpus'}>
+            <span className="dot" aria-hidden="true" />
+            {articleCount === null ? (
+              '法条库未连接'
+            ) : (
+              <>
+                法条库 <span className="num">{articleCount.toLocaleString('zh-CN')}</span> 条
+              </>
+            )}
+          </span>
+          <button type="button" className="btn-ghost" onClick={() => setShowSettings(true)}>
             模型设置
           </button>
         </div>
       </header>
 
-      <div className="workspace">
-        <aside className="panel lawyer-panel">
-          <h2>选择律师</h2>
-          <div className="lawyer-list">
-            {lawyers.map((lawyer) => (
-              <LawyerCard
-                key={lawyer.id}
-                lawyer={lawyer}
-                active={lawyer.id === activeLawyerId}
-                onSelect={handleSelectLawyer}
-              />
-            ))}
-            {lawyers.length === 0 && !booting ? (
-              <p className="muted small">未获取到律师配置，请检查 config/lawyers.yaml</p>
-            ) : null}
-          </div>
-          <p className="muted small">
-            人设只影响措辞，不改变法律结论；所有引用均来自法条库原文。
-          </p>
-        </aside>
-
-        <main className="panel chat-panel">
-          <div className="chat-head">
-            <div>
-              <h2>{activeLawyer ? activeLawyer.name : '未选择律师'}</h2>
-              <p className="muted small">
-                {activeLawyer ? activeLawyer.tagline : '请先在左栏选择一位律师'}
-              </p>
+      <div className="stage">
+        <div className="workspace">
+          <aside className="col col-roster">
+            <h2 className="label">选择律师</h2>
+            <div className="roster">
+              {lawyers.map((lawyer) => (
+                <LawyerCard
+                  key={lawyer.id}
+                  lawyer={lawyer}
+                  active={lawyer.id === activeLawyerId}
+                  onSelect={handleSelectLawyer}
+                />
+              ))}
+              {lawyers.length === 0 && !booting ? (
+                <p className="req-empty">未读取到律师配置，请检查 config/lawyers.yaml</p>
+              ) : null}
             </div>
-            <div className="chat-head-actions">
-              <div className="mode-tabs">
-                <button
-                  type="button"
-                  className={mode === 'chat' ? 'mode-tab active' : 'mode-tab'}
-                  onClick={() => setMode('chat')}
-                >
-                  咨询
-                </button>
-                <button
-                  type="button"
-                  className={mode === 'review' ? 'mode-tab active' : 'mode-tab'}
-                  onClick={() => setMode('review')}
-                >
-                  合同审查
-                </button>
-              </div>
-              <button type="button" className="ghost-button small" onClick={handleClear}>
-                清除对话
-              </button>
-            </div>
-          </div>
+            <p className="col-note">
+              人设只影响措辞，不改变法律结论；所有引用均来自法条库原文。
+            </p>
+          </aside>
 
-          {mode === 'review' ? (
-            <ContractReview lawyerId={activeLawyerId || null} model={modelConfig} />
-          ) : (
-            <>
-          <div className="messages">
-            {booting ? <p className="muted small">正在连接后端…</p> : null}
-            {!booting && articleCount === 0 ? (
-              <div className="hint-banner">
-                法条库为空，请先在项目根目录运行 python backend/scripts/build_laws.py 导入法条。
-              </div>
-            ) : null}
-            {messages.length === 0 && !booting ? (
-              <div className="empty-hint">
-                <p>
-                  用一句话描述你的情况，例如：<strong>朋友借了我 5 万，快两年了不还</strong>
-                </p>
-                <p className="muted small">
-                  阶段一为最小链路：BM25 检索 + 逐条引用法条原文；要件追问与覆盖面板将在阶段二上线。
+          <main className="col col-chat">
+            <div className="chat-head">
+              <div className="chat-who">
+                <h2>{activeLawyer ? activeLawyer.name : '未选择律师'}</h2>
+                <p className="chat-tagline">
+                  {activeLawyer ? activeLawyer.tagline : '请先在左栏选择一位律师'}
                 </p>
               </div>
-            ) : null}
-            {messages.map((message) => (
-              <ChatMessage key={message.id} message={message} />
-            ))}
-            {sending ? <p className="typing">律师正在查阅法条…</p> : null}
-            <div ref={messagesEndRef} />
-          </div>
+              <div className="chat-tools">
+                <div className="segmented" role="tablist" aria-label="工作模式">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={mode === 'chat'}
+                    className={mode === 'chat' ? 'active' : undefined}
+                    onClick={() => setMode('chat')}
+                  >
+                    咨询
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={mode === 'review'}
+                    className={mode === 'review' ? 'active' : undefined}
+                    onClick={() => setMode('review')}
+                  >
+                    合同审查
+                  </button>
+                </div>
+                {mode === 'chat' ? (
+                  <button type="button" className="btn-text" onClick={handleClear}>
+                    清除对话
+                  </button>
+                ) : null}
+              </div>
+            </div>
 
-          {error ? <div className="alert">{error}</div> : null}
-          {notice ? <div className="notice">{notice}</div> : null}
+            {mode === 'review' ? (
+              <ContractReview lawyerId={activeLawyerId || null} model={modelConfig} />
+            ) : (
+              <>
+                <div
+                  ref={messagesRef}
+                  className={messages.length === 0 ? 'messages messages-empty' : 'messages'}
+                >
+                  {booting ? <p className="typing">正在连接后端…</p> : null}
+                  {messages.length === 0 && !booting ? (
+                    <div className="chat-empty">
+                      <p className="chat-empty-lead">先说你遇到的麻烦，一句话就够</p>
+                      <p className="chat-empty-eg">朋友借了我 5 万，快两年了不还</p>
+                      <ol className="steps">
+                        <li>
+                          <span className="step-n">01</span>
+                          <span className="step-t">补齐要件</span>
+                          <span className="step-d">缺哪一项，律师逐项追问</span>
+                        </li>
+                        <li>
+                          <span className="step-n">02</span>
+                          <span className="step-t">对照法条</span>
+                          <span className="step-d">每条结论都引法条原文，可展开核对</span>
+                        </li>
+                        <li>
+                          <span className="step-n">03</span>
+                          <span className="step-t">给出意见</span>
+                          <span className="step-d">要件齐了给正式意见，不齐给条件式意见</span>
+                        </li>
+                      </ol>
+                    </div>
+                  ) : null}
+                  {messages.map((message) => (
+                    <ChatMessage key={message.id} message={message} />
+                  ))}
+                  {sending ? <p className="typing">律师正在查阅法条…</p> : null}
+                </div>
 
-          <form className="composer" onSubmit={handleSubmit}>
-            <textarea
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="描述你的问题…（Enter 发送，Shift + Enter 换行）"
-              rows={3}
-              disabled={sending}
-            />
-            <button
-              type="submit"
-              className="primary-button"
-              disabled={sending || input.trim().length === 0 || !activeLawyerId}
-            >
-              {sending ? '思考中…' : '发送'}
-            </button>
-          </form>
-            </>
-          )}
-        </main>
+                {corpusOff ? (
+                  <div className="hint-banner">
+                    法条库为空，先在项目根目录运行 python backend/scripts/build_laws.py 导入法条
+                  </div>
+                ) : null}
+                {error ? <div className="alert">{error}</div> : null}
+                {notice ? <div className="notice">{notice}</div> : null}
 
-        <RequirementPanel
-          state={activeState}
-          progress={progresses[activeLawyerId] ?? null}
-        />
+                <form className="composer" onSubmit={handleSubmit}>
+                  <div className="composer-box">
+                    <textarea
+                      value={input}
+                      onChange={(event) => setInput(event.target.value)}
+                      onKeyDown={handleKeyDown}
+                      placeholder="描述你的情况"
+                      rows={2}
+                      disabled={sending}
+                      aria-label="输入你的问题"
+                    />
+                    <div className="composer-foot">
+                      <span className="hint">Enter 发送 · Shift + Enter 换行</span>
+                      <button
+                        type="submit"
+                        className="btn-primary"
+                        disabled={sending || input.trim().length === 0 || !activeLawyerId}
+                      >
+                        {sending ? '发送中' : '发送'}
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              </>
+            )}
+          </main>
+
+          <RequirementPanel state={activeState} progress={progresses[activeLawyerId] ?? null} />
+        </div>
       </div>
 
       <DisclosureFooter />

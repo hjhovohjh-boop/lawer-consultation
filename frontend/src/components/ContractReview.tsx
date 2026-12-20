@@ -37,6 +37,25 @@ function suffixOf(name: string): string {
   return index >= 0 ? name.slice(index).toLowerCase() : '';
 }
 
+function FileIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+      <path d="M14 3v5h5" />
+    </svg>
+  );
+}
+
 export default function ContractReview({ lawyerId, model }: Props) {
   const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<ReviewResponse | null>(null);
@@ -92,32 +111,34 @@ export default function ContractReview({ lawyerId, model }: Props) {
     <div className="review-panel">
       <div className="review-intro">
         <h3>买卖合同审查</h3>
-        <p className="muted small">
+        <p>
           上传一份买卖合同（.txt / .docx，正文不超过 2 万字），系统按要件清单逐条核查，
           指出缺失条款、权责失衡与表述风险，每条问题都标注法律依据。
         </p>
-        <p className="muted small">
-          你上传的合同不会保存在服务器上，只在本轮处理中读取。
-        </p>
+        <p>你上传的合同不会保存在服务器上，只在本轮处理中读取。</p>
       </div>
 
       <div className="review-actions">
-        <input
-          ref={inputRef}
-          type="file"
-          accept={ACCEPTED_SUFFIXES.join(',')}
-          onChange={handlePick}
-          className="file-input"
-        />
+        <label className="file-pick">
+          <FileIcon />
+          选择合同文件
+          <input
+            ref={inputRef}
+            type="file"
+            accept={ACCEPTED_SUFFIXES.join(',')}
+            onChange={handlePick}
+            className="file-input"
+          />
+        </label>
+        <span className="file-name">{file ? file.name : '支持 .txt / .docx，不超过 5MB'}</span>
         <button
           type="button"
-          className="primary-button"
+          className="btn-primary"
           onClick={handleSubmit}
           disabled={!file || sending || !lawyerId}
         >
-          {sending ? '审查中…' : '开始审查'}
+          {sending ? '审查中' : '开始审查'}
         </button>
-        {file ? <span className="muted small">已选择：{file.name}</span> : null}
       </div>
 
       {error ? <div className="alert">{error}</div> : null}
@@ -126,9 +147,10 @@ export default function ContractReview({ lawyerId, model }: Props) {
       {result ? (
         <div className="review-result">
           <div className="review-summary">
-            <strong>{result.contract_type}</strong>
-            <span className="muted small">
-              共 {result.debug.clauses} 条条款 · {result.debug.chars} 字
+            <span className="review-type">{result.contract_type}</span>
+            <span className="file-name">
+              共 <span className="num">{result.debug.clauses}</span> 条条款 ·{' '}
+              <span className="num">{result.debug.chars.toLocaleString('zh-CN')}</span> 字
             </span>
           </div>
           {result.debug.truncated ? (
@@ -140,7 +162,9 @@ export default function ContractReview({ lawyerId, model }: Props) {
 
           {result.findings.length > 0 ? (
             <section>
-              <h4>条款问题（{result.findings.length}）</h4>
+              <h4 className="section-title">
+                条款问题 <span className="num">{result.findings.length}</span>
+              </h4>
               <ul className="review-list">
                 {result.findings.map((item, index) => (
                   <li key={`${item.clause}-${index}`} className={`review-item risk-${item.risk}`}>
@@ -154,9 +178,7 @@ export default function ContractReview({ lawyerId, model }: Props) {
                     {item.suggestion ? (
                       <p className="review-suggestion">建议：{item.suggestion}</p>
                     ) : null}
-                    <p className="review-basis muted small">
-                      依据：{item.legal_basis.join('、')}
-                    </p>
+                    <p className="review-basis">依据：{item.legal_basis.join('、')}</p>
                   </li>
                 ))}
               </ul>
@@ -165,14 +187,14 @@ export default function ContractReview({ lawyerId, model }: Props) {
 
           {result.missing.length > 0 ? (
             <section>
-              <h4>缺失的必备条款（{result.missing.length}）</h4>
+              <h4 className="section-title">
+                缺失的必备条款 <span className="num">{result.missing.length}</span>
+              </h4>
               <ul className="review-list">
                 {result.missing.map((item) => (
                   <li key={item.req_id} className="review-item risk-medium">
                     <p className="review-issue">{item.item}</p>
-                    {item.impact ? (
-                      <p className="review-suggestion">影响：{item.impact}</p>
-                    ) : null}
+                    {item.impact ? <p className="review-suggestion">影响：{item.impact}</p> : null}
                   </li>
                 ))}
               </ul>
@@ -180,7 +202,7 @@ export default function ContractReview({ lawyerId, model }: Props) {
           ) : null}
 
           {result.findings.length === 0 && result.missing.length === 0 ? (
-            <p className="muted small">未发现有明确法律依据的问题。</p>
+            <p className="file-name">未发现有明确法律依据的问题。</p>
           ) : null}
         </div>
       ) : null}

@@ -1,5 +1,6 @@
 /**
  * 底部固定文案（任务书第 8 节原文，不得改写）。
+ * 排版改为两栏，压缩固定占位高度。
  */
 export default function DisclosureFooter() {
   return (

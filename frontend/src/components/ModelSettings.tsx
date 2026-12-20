@@ -32,12 +32,12 @@ export default function ModelSettings({ value, onChange, onClose }: ModelSetting
       <div className="modal">
         <div className="modal-head">
           <h2 id="model-settings-title">模型设置</h2>
-          <button type="button" className="ghost-button small" onClick={onClose}>
+          <button type="button" className="btn-text" onClick={onClose}>
             关闭
           </button>
         </div>
 
-        <p className="muted small">
+        <p className="muted">
           只需支持 OpenAI 兼容协议 <code>/v1/chat/completions</code>。Key 只保存在本机浏览器
           <code>localStorage</code>，并随每次对话直接发送给你选择的服务商；服务端不保存、不记录。
         </p>
@@ -47,7 +47,7 @@ export default function ModelSettings({ value, onChange, onClose }: ModelSetting
             <button
               key={preset.label}
               type="button"
-              className="preset-button"
+              className="tag"
               onClick={() => patch({ base_url: preset.baseUrl, model: preset.model })}
             >
               {preset.label}
@@ -107,7 +107,7 @@ export default function ModelSettings({ value, onChange, onClose }: ModelSetting
           />
         </label>
 
-        <p className="muted small">
+        <p className="muted">
           未填写 temperature 时后端按 0.3 处理。切换预设只会覆盖 base_url 与 model，不会改动你的 Key。
           模型名会随厂商更新，若提示「模型不存在」，请按服务商文档改成当前可用的模型名。
         </p>

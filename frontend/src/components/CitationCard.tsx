@@ -6,25 +6,29 @@ interface CitationCardProps {
   citation: Citation;
 }
 
-/** 引用卡片：显示「条号 · 法律名」，点击展开/收起条文原文。 */
+/**
+ * 法条摘录：条号 + 法律名 + 条文原文，默认显示两行，可展开全文。
+ * 条号用衬线体、法条库编号用等宽体，便于和原文对照。
+ */
 export default function CitationCard({ citation }: CitationCardProps) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className={open ? 'citation-card open' : 'citation-card'}>
+    <div className="excerpt">
       <button
         type="button"
-        className="citation-head"
+        className="excerpt-head"
         onClick={() => setOpen((previous) => !previous)}
         aria-expanded={open}
       >
-        <span className="citation-title">
-          {citation.article} · {citation.law}
+        <span className="excerpt-cite">
+          <span className="excerpt-article">{citation.article}</span>
+          <span className="excerpt-law">{citation.law}</span>
         </span>
-        <span className="citation-toggle">{open ? '收起原文' : '展开原文'}</span>
+        <span className="excerpt-toggle">{open ? '收起原文' : '展开原文'}</span>
       </button>
-      <span className="citation-id">{citation.id}</span>
-      {open ? <p className="citation-text">{citation.text}</p> : null}
+      <p className={open ? 'excerpt-text open' : 'excerpt-text'}>{citation.text}</p>
+      <span className="excerpt-id">{citation.id}</span>
     </div>
   );
 }

@@ -5,24 +5,35 @@ interface ChatMessageProps {
   message: UiMessage;
 }
 
-/** 一条对话气泡；助手消息下方按需挂引用卡片。 */
+/**
+ * 一轮对话：用户发言是右对齐的批注块，律师回复按书面意见排版，
+ * 引用法条以摘录卡片挂在回复下方。
+ */
 export default function ChatMessage({ message }: ChatMessageProps) {
-  const isUser = message.role === 'user';
+  if (message.role === 'user') {
+    return (
+      <div className="turn turn-user">
+        <div className="user-block">
+          <p className="user-text">{message.content}</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className={isUser ? 'message user' : 'message assistant'}>
-      <span className="message-role">{isUser ? '你' : '律师'}</span>
-      <div className="bubble">
-        <p className="bubble-text">{message.content}</p>
-        {!isUser && message.citations.length > 0 ? (
-          <div className="citations">
-            <p className="citations-label">引用法条（{message.citations.length}）</p>
-            {message.citations.map((citation) => (
-              <CitationCard key={`${message.id}-${citation.id}`} citation={citation} />
-            ))}
-          </div>
-        ) : null}
-      </div>
-    </div>
+    <article className="turn turn-lawyer">
+      <p className="turn-label">律师</p>
+      <p className="answer">{message.content}</p>
+      {message.citations.length > 0 ? (
+        <div className="excerpts">
+          <p className="excerpts-label">
+            引用法条 <span className="num">{message.citations.length}</span>
+          </p>
+          {message.citations.map((citation) => (
+            <CitationCard key={`${message.id}-${citation.id}`} citation={citation} />
+          ))}
+        </div>
+      ) : null}
+    </article>
   );
 }
