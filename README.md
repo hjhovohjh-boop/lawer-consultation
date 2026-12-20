@@ -12,6 +12,28 @@
 
 阶段三新增**合同审查**：上传一份买卖合同（`.txt` / `.docx`，正文 ≤ 2 万字），系统复用同一份买卖合同要件清单逐条核查，输出「条款问题 + 缺失条款 + 总体提示」，每条问题都必须挂在真实法条上。接口为 `POST /api/review`，文件只在内存中解析，不落盘、不入历史。
 
+## 界面截图
+
+咨询对话：律师回复按书面意见排版，结论下方挂法条摘录，可展开原文；右栏是本案的要件核对清单。
+
+![咨询对话与法条引用](docs/screenshots/02-chat-citations.png)
+
+| 首页空态 | 展开法条原文 |
+| --- | --- |
+| ![首页空态](docs/screenshots/01-home-empty.png) | ![展开法条原文](docs/screenshots/03-citation-expanded.png) |
+
+| 合同审查 | 模型设置 |
+| --- | --- |
+| ![合同审查](docs/screenshots/04-contract-review.png) | ![模型设置](docs/screenshots/05-model-settings.png) |
+
+移动端（390px 宽）：律师名册横向滚动，对话头与操作区上下堆叠。
+
+<p>
+  <img src="docs/screenshots/06-mobile.png" width="300" alt="移动端视图">
+</p>
+
+> 截图中的对话为演示数据，法条摘录来自本地法条库；实际效果取决于你导入的法条与模型。
+
 ## 快速开始（三步）
 
 后端需要 Python 3.11+（推荐 3.12），前端需要 Node 18+。
